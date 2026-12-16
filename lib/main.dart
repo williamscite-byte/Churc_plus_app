@@ -1,336 +1,304 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-import 'package:livekit_client/livekit_client.dart';
-import 'package:permission_handler/permission_handler.dart';
 
-void main() { runApp(ChurchPlus()); }
+void main() => runApp(const ChurchPlusApp());
 
-class ChurchPlus extends StatelessWidget {
+class ChurchPlusApp extends StatelessWidget {
+  const ChurchPlusApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Church+ - Life Restoration Church',
-      theme: ThemeData(primarySwatch: Colors.deepPurple, scaffoldBackgroundColor: Color(0xFFF6F1FB)),
-      home: MainNav(),
-    );
-  }
-}
-
-// ===== MAIN NAV =====
-class MainNav extends StatefulWidget {
-  @override
-  _MainNavState createState() => _MainNavState();
-}
-class _MainNavState extends State<MainNav> {
-  int idx = 0;
-  @override
-  Widget build(BuildContext context) {
-    List<Widget> pages = [
-      HomeScreen(),
-      HomeScreen(),
-      LiveScreen(churchName: 'Life Restoration Church'),
-      ProfileScreen(),
-      ProfileScreen(),
-    ];
-    return Scaffold(
-      body: pages[idx],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: idx,
-        selectedItemColor: Colors.deepPurple,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        onTap: (v) { setState(() { idx = v; }); },
-        items: [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.explore), label: 'Explore'),
-          BottomNavigationBarItem(icon: Icon(Icons.live_tv, color: Colors.red), label: 'Live'),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite), label: 'Favorites'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-        ],
+      theme: ThemeData(
+        primaryColor: const Color(0xFFE53935),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFE53935)),
+        useMaterial3: true,
+        fontFamily: 'Roboto',
       ),
+      home: const SplashScreen(),
     );
   }
 }
 
-// ===== HOME =====
-class HomeScreen extends StatefulWidget {
-  @override
-  _HomeScreenState createState() => _HomeScreenState();
-}
-class _HomeScreenState extends State<HomeScreen> {
-  String selectedChip = 'All';
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white, elevation: 0,
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Churches Live', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 22)),
-          Text('Live sermons, prayer, and worship from churches around the world', style: TextStyle(color: Colors.grey, fontSize: 11)),
-        ]),
-        actions: [IconButton(icon: Icon(Icons.notifications, color: Colors.black), onPressed: () {}), CircleAvatar(child: Icon(Icons.person))],
-      ),
-      body: SingleChildScrollView(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: EdgeInsets.all(12), child: TextField(decoration: InputDecoration(hintText: 'Search churches, pastors, sermons...', prefixIcon: Icon(Icons.search), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none)))),
-          SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: ['All', 'Live Now', 'Prayer', 'Worship', 'Bible Study'].map((c) => Padding(padding: EdgeInsets.only(left: 8), child: ChoiceChip(label: Text(c), selected: selectedChip == c, selectedColor: Colors.deepPurple, labelStyle: TextStyle(color: selectedChip == c ? Colors.white : Colors.black), onSelected: (_) { setState(() { selectedChip = c; }); }))).toList())),
-          Padding(padding: EdgeInsets.all(12), child: Text('Live Now • 1,000+ Churches Streaming', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-          _liveCard(context, 'Life Restoration Church', 'Pastor • Kawanda, Wakiso', 'LIVE NOW', 'Sunday Service - Healing & Hope', Colors.deepPurple, 'L'),
-          _liveCard(context, 'City Light Church', 'Pastor Sarah • Austin, TX', '1.8k watching', 'Worship & Word', Colors.orange, 'C'),
-          _liveCard(context, 'New Hope Chapel', 'Pastor David • Charlotte, NC', '950 watching', 'Evening Worship', Colors.teal, 'N'),
-          Padding(padding: EdgeInsets.all(12), child: Text('Featured Live Streams', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-          _featuredCard(context, 'Life Restoration Church', 'LIVE • Kawanda', 'Healing & Hope'),
-          _featuredCard(context, 'Riverside Fellowship', '1.1k watching • LIVE', 'Sunday Worship'),
-          SizedBox(height: 20),
-        ]),
-      ),
-    );
-  }
-  Widget _liveCard(BuildContext ctx, String name, String pastor, String viewers, String title, Color col, String letter) {
-    return Card(margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), child: ListTile(
-      leading: CircleAvatar(backgroundColor: col, child: Text(letter, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-      title: Text(name, style: TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text('$pastor\n$title • $viewers'),
-      isThreeLine: true,
-      trailing: Container(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10)), child: Text('LIVE', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11))),
-      onTap: () { Navigator.push(ctx, MaterialPageRoute(builder: (_) => ProfileScreen())); },
-    ));
-  }
-  Widget _featuredCard(BuildContext ctx, String name, String meta, String title) {
-    return Card(margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6), color: Colors.black87, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), child: ListTile(
-      title: Text(name, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-      subtitle: Text('$title • $meta', style: TextStyle(color: Colors.white70)),
-      trailing: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () { Navigator.push(ctx, MaterialPageRoute(builder: (_) => LiveScreen(churchName: name))); }, child: Text('Join Live')),
-    ));
-  }
+// ---------- COLORS ----------
+const churchRed = Color(0xFFE53935);
+const churchOrange = Color(0xFFFF6D00);
+
+// ---------- MODELS ----------
+class Church {
+  final String name, pastor, location, service, viewers, initial;
+  final Color color;
+  bool isFollowing;
+  Church({
+    required this.name,
+    required this.pastor,
+    required this.location,
+    required this.service,
+    required this.viewers,
+    required this.initial,
+    required this.color,
+    this.isFollowing = false,
+  });
 }
 
-// ===== PROFILE =====
-class ProfileScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(child: Column(children: [
-        Container(height: 180, color: Colors.deepPurple, child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.church, color: Colors.white, size: 50), Text('Life Restoration Church', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)), Text('Kawanda, Wakiso • Uganda', style: TextStyle(color: Colors.white70))]))),
-        Padding(padding: EdgeInsets.all(12), child: Row(children: [Text('12.4k Followers', style: TextStyle(fontWeight: FontWeight.bold)), Spacer(), ElevatedButton(onPressed: () {}, child: Text('Follow')), SizedBox(width: 8), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () { Navigator.push(context, MaterialPageRoute(builder: (_) => LiveScreen(churchName: 'Life Restoration Church'))); }, child: Text('Join Live • LIVE'))])),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [Text('About'), Text('Lives', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.deepPurple)), Text('Schedule')]),
-        Divider(),
-        Padding(padding: EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Upcoming Lives', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          ListTile(title: Text('Sunday • 10:00 AM — Sunday Service & Healing'), subtitle: Text('Join us for worship, prayer, and message'), trailing: Icon(Icons.notifications)),
-          SizedBox(height: 10),
-          Text('Past Prayer Sessions', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          ListTile(title: Text('Prayer for Healing & Hope'), subtitle: Text('2 days ago • 1.2k views • 42:18')),
-          ListTile(title: Text('Midweek Prayer Meeting'), subtitle: Text('5 days ago • 876 views • 35:04')),
-        ])),
-      ])),
-    );
-  }
+List<Church> churches = [
+  Church(name: "Life Restoration Church", pastor: "Pastor • Kawanda, Wakiso", location: "Kawanda, Wakiso", service: "Sunday Service - Healing & Hope • LIVE NOW", viewers: "2.3k", initial: "L", color: Colors.deepPurple),
+  Church(name: "City Light Church", pastor: "Pastor Sarah • Austin, TX", location: "Austin, TX", service: "Worship & Word • 1.8k watching", viewers: "1.8k", initial: "C", color: Colors.orange),
+  Church(name: "New Hope Chapel", pastor: "Pastor David • Charlotte, NC", location: "Charlotte, NC", service: "Evening Worship • 950 watching", viewers: "950", initial: "N", color: Colors.green),
+  Church(name: "Riverside Fellowship", pastor: "Pastor John • Kampala", location: "Kampala", service: "Sunday Worship • 1.1k watching • LIVE", viewers: "1.1k", initial: "R", color: Colors.blue),
+  Church(name: "Grace Community Church", pastor: "Pastor Mary • Entebbe", location: "Entebbe", service: "Morning Glory • 860 watching", viewers: "860", initial: "G", color: Colors.pink),
+];
+
+List<Map<String, String>> eventsList = [
+  {"title": "Healing & Hope Conference", "church": "Life Restoration Church • Sat 10AM • Kawanda", "icon": "healing"},
+  {"title": "Worship Night 2026", "church": "City Light Church • Fri 6PM • Austin", "icon": "music"},
+  {"title": "Youth Crusade - Kampala", "church": "Riverside Fellowship • Sun 4PM • Kampala", "icon": "youth"},
+];
+
+// ---------- SPLASH - LOGO #5 + INSTAGRAM DOTS ----------
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+  @override State<SplashScreen> createState() => _SplashScreenState();
 }
 
-// ===== LIVE SCREEN - FIXED VIDEO =====
-class LiveScreen extends StatefulWidget {
-  final String churchName;
-  LiveScreen({required this.churchName});
-  @override
-  _LiveScreenState createState() => _LiveScreenState();
-}
-class _LiveScreenState extends State<LiveScreen> {
-  bool isPastorMode = false;
-  bool isMutedAll = false;
-  bool showChat = false;
-  bool isLive = false;
-  int stageCount = 9;
-  int totalOffering = 0;
-  String selectedMethod = 'MTN MoMo';
-  String status = 'Tap GO LIVE (Pastor) or JOIN LIVE (Member)';
-  String tokenServer = 'https://church-plus-token.onrender.com/get-token';
-  Room? liveRoom;
-  List<Participant> remoteParticipants = [];
-
-  List<Map<String, String>> queue = [
-    {'name': 'Sarah Chen', 'topic': 'Prayer for healing for my father'},
-    {'name': 'Marcus Johnson', 'topic': 'Guidance for new job interview'},
-    {'name': 'Elena Rodriguez', 'topic': 'Peace for family during difficult time'},
-  ];
-  List<String> chat = ['Sarah M.: Praying for your sister...', 'James K. (MOD): Welcome everyone! We are praying together now...', 'Maria L.: Joining in prayer for healing...', 'David L.: Amen! Praying together...'];
-  TextEditingController chatCtrl = TextEditingController();
-  TextEditingController topicCtrl = TextEditingController();
-  TextEditingController nameCtrl = TextEditingController(text: 'Pastor Michael');
-
-  @override
-  void dispose() {
-    chatCtrl.dispose(); topicCtrl.dispose(); nameCtrl.dispose();
-    liveRoom?.disconnect();
-    super.dispose();
-  }
-
-  // FIX 1: Permissions + Unique name + Listen for remote participants
-  Future<void> connectLive(String role) async {
-    try {
-      await [Permission.camera, Permission.microphone].request();
-      setState(() { status = 'Connecting... Wait 30s, server waking up...'; });
-      // FIX: unique name so 2 phones don't kick each other
-      String uniqueName = '${nameCtrl.text.isEmpty ? "Guest" : nameCtrl.text}-${DateTime.now().millisecondsSinceEpoch % 10000}';
-      final res = await http.post(Uri.parse(tokenServer),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'room': 'sunday-service', 'username': uniqueName, 'role': role}),
-      );
-      if (res.statusCode != 200) throw Exception('Server error ${res.statusCode}');
-      final data = jsonDecode(res.body);
-      liveRoom = Room();
-      // FIX: Update UI when anyone joins/leaves or publishes
-      liveRoom!.addListener(() {
-        if (!mounted) return;
-        setState(() { remoteParticipants = liveRoom?.remoteParticipants.values.toList() ?? []; });
-      });
-      await liveRoom!.connect(data['url'], data['token']);
-      if (role == 'pastor') {
-        await liveRoom!.localParticipant?.setMicrophoneEnabled(true);
-        await liveRoom!.localParticipant?.setCameraEnabled(true);
-      }
-      setState(() {
-        isLive = true;
-        remoteParticipants = liveRoom?.remoteParticipants.values.toList() ?? [];
-        status = role == 'pastor' ? '🔴 YOU ARE LIVE NOW!' : '✅ Joined Live! Watching Pastor';
-      });
-    } catch (e) {
-      setState(() { status = 'Error: $e - Try again'; });
-    }
-  }
-
-  Future<void> leaveLive() async {
-    await liveRoom?.disconnect();
-    setState(() { isLive = false; remoteParticipants = []; status = 'Left Live'; });
-  }
-
-  // FIX 2: Helper to get video track to show
-  VideoTrack? _getVideoToShow() {
-    if (liveRoom == null) return null;
-    // If I am pastor, show MY camera
-    if (isPastorMode || liveRoom!.localParticipant?.videoTrackPublications.isNotEmpty == true) {
-      for (var pub in liveRoom!.localParticipant!.videoTrackPublications) {
-        if (pub.track is VideoTrack) return pub.track as VideoTrack;
-      }
-    }
-    // If I am member, show PASTOR's camera (first remote)
-    for (var p in remoteParticipants) {
-      for (var pub in p.videoTrackPublications) {
-        if (pub.track is VideoTrack) return pub.track as VideoTrack;
-      }
-    }
-    // Fallback: if pastor mode off but I published, show mine
-    for (var pub in liveRoom!.localParticipant!.videoTrackPublications) {
-      if (pub.track is VideoTrack) return pub.track as VideoTrack;
-    }
-    return null;
-  }
-
-  void showRequestSeat() {
-    showModalBottomSheet(context: context, isScrollControlled: true, shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))), builder: (ctx) {
-      return Padding(padding: EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('Request a Stage Seat', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        SizedBox(height: 10),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [Chip(label: Text('Seat 132 of 150')), Chip(label: Text('Queue 4'))]),
-        SizedBox(height: 10),
-        TextField(controller: topicCtrl, decoration: InputDecoration(labelText: 'Prayer Topic', hintText: 'e.g. Prayer for my family', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-        SizedBox(height: 10),
-        ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple, minimumSize: Size(double.infinity, 50)), onPressed: () { Navigator.pop(context); setState(() { status = 'Request sent! You are #4 in queue.'; }); }, child: Text('Request Seat')),
-        SizedBox(height: 8),
-        Text('Pastor and Moderators will review your request.', style: TextStyle(fontSize: 11, color: Colors.grey)),
-      ]));
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+  late AnimationController _c;
+  @override void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const SignUpScreen()));
     });
   }
+  @override void dispose() { _c.dispose(); super.dispose(); }
 
-  void showOffering() {
-    String temp = selectedMethod;
-    showDialog(context: context, builder: (ctx) {
-      return StatefulBuilder(builder: (ctx2, setD) {
-        return AlertDialog(title: Text('Give Offering'), content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Choose Payment Method:', style: TextStyle(fontWeight: FontWeight.bold)),
-          ...['MTN MoMo', 'Airtel Money', 'PayPal', 'Stripe / Card', 'WorldRemit', 'Bank Transfer'].map((m) => ListTile(title: Text(m), trailing: temp == m ? Icon(Icons.check_circle, color: Colors.green) : null, onTap: () { setD(() { temp = m; }); })).toList(),
-          SizedBox(height: 10),
-          Wrap(spacing: 8, children: [5000, 10000, 20000, 50000, 100000].map((amt) => ElevatedButton(onPressed: () { selectedMethod = temp; Navigator.pop(context); setState(() { totalOffering += amt; status = 'God bless you! Gave UGX $amt via $selectedMethod'; }); }, child: Text('${amt ~/ 1000}k'))).toList()),
-        ])), actions: [TextButton(onPressed: () { Navigator.pop(ctx); }, child: Text('Cancel'))]);
-      });
-    });
+  Widget dot(int index) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, __) {
+        double t = (_c.value * 3 - index).clamp(0.0, 1.0);
+        double bounce = t < 0.5 ? t * 2 : 2 - t * 2;
+        return Transform.translate(
+          offset: Offset(0, -bounce * 10),
+          child: Container(
+            width: 12, height: 12,
+            decoration: BoxDecoration(color: Colors.white.withOpacity(0.4 + bounce * 0.6), shape: BoxShape.circle),
+          ),
+        );
+      },
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final videoTrack = _getVideoToShow();
+  @override Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, title: Text('${widget.churchName} • ${isLive ? "🔴 LIVE" : "LIVE"}', style: TextStyle(color: Colors.white)), actions: [
-        Switch(value: isPastorMode, onChanged: (v) { setState(() { isPastorMode = v; }); }),
-        IconButton(icon: Icon(Icons.share, color: Colors.white), onPressed: () {}),
-      ]),
-      body: Column(children: [
-        // FIX 3: REAL VIDEO HERE - was just avatar before
-        Container(
-          height: 220, width: double.infinity, color: Colors.deepPurple.shade900,
-          child: videoTrack != null
-            ? VideoTrackRenderer(videoTrack)
-            : Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                CircleAvatar(radius: 30, child: Icon(Icons.person, size: 30)),
-                SizedBox(height: 6),
-                Text(nameCtrl.text, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                Text(isLive ? '🔴 LIVE NOW - Audio only, waiting for video...' : 'Not live yet - Tap GO LIVE below', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                SizedBox(height: 6),
-                Container(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: isLive ? Colors.red : Colors.green, borderRadius: BorderRadius.circular(10)), child: Text(isLive ? 'LIVE • ${remoteParticipants.length + 1} watching' : 'OFFLINE • Ready', style: TextStyle(color: Colors.white, fontSize: 11))),
-              ])),
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(colors: [churchRed, churchOrange], begin: Alignment.topLeft, end: Alignment.bottomRight),
         ),
-        Padding(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), child: TextField(controller: nameCtrl, style: TextStyle(color: Colors.white), decoration: InputDecoration(hintText: 'Your Name', hintStyle: TextStyle(color: Colors.grey), filled: true, fillColor: Color(0xFF2A2A2A), border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)))),
-        Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Row(children: [
-          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () => connectLive('pastor'), child: Text('🔴 GO LIVE'))),
-          SizedBox(width: 8),
-          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () => connectLive('member'), child: Text('▶️ JOIN LIVE'))),
-          SizedBox(width: 8),
-          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.grey), onPressed: leaveLive, child: Text('Leave'))),
-        ])),
-        Container(color: Color(0xFF1A1A1A), padding: EdgeInsets.all(10), child: Row(children: [Text('STAGE — $stageCount/150', style: TextStyle(color: Color(0xFFE8D5B5), fontWeight: FontWeight.bold)), Spacer(), Text('Prayer Requests: 23', style: TextStyle(color: Colors.grey))])),
-        Container(height: 110, color: Color(0xFF1A1A1A), child: GridView.count(crossAxisCount: 3, children: ['Sarah K. Seat 12', 'Daniel P. Seat 45', 'Grace L. Seat 23', 'Marcus T. Seat 67', 'Amina R. Seat 89', 'James W. Seat 34'].map((n) => Card(color: Color(0xFF2A2A2A), child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [CircleAvatar(radius: 16, child: Icon(Icons.person, size: 16)), SizedBox(height: 4), Text(n, style: TextStyle(color: Colors.white, fontSize: 11), textAlign: TextAlign.center)])))).toList())),
-        Expanded(child: showChat ? _chatView() : (isPastorMode ? _pastorPanel() : _viewerInfo())),
-        Padding(padding: EdgeInsets.all(8), child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black), onPressed: showOffering, child: Text('Give')),
-          ElevatedButton(onPressed: showRequestSeat, child: Text('Request Seat')),
-          ElevatedButton(onPressed: () { setState(() { showChat = !showChat; }); }, child: Text(showChat ? 'Hide Chat' : 'Chat')),
-          ElevatedButton(onPressed: () { setState(() { status = 'Hand Raised 🙋'; }); }, child: Text('Raise Hand')),
-          ElevatedButton(onPressed: () { setState(() { status = 'You liked ❤️'; }); }, child: Text('Like')),
-        ])),
-        Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text(status, style: TextStyle(color: Colors.white), textAlign: TextAlign.center)),
-        Text('Offering: UGX $totalOffering • MoMo • Airtel • PayPal • Stripe • WorldRemit • Bank', style: TextStyle(color: Colors.grey, fontSize: 10)),
-        SizedBox(height: 10),
-      ]),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Container(
+            width: 120, height: 120,
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 10))]),
+            child: const Icon(Icons.add, size: 85, color: churchRed, weight: 900),
+          ),
+          const SizedBox(height: 18),
+          const Text("Church+", style: TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.bold)),
+          const Text("1,000+ Churches Live", style: TextStyle(color: Colors.white70, fontSize: 14)),
+          const SizedBox(height: 50),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [dot(0), const SizedBox(width: 8), dot(1), const SizedBox(width: 8), dot(2)]),
+          const SizedBox(height: 60),
+          const Text("from Church+", style: TextStyle(color: Colors.white70, fontSize: 12)),
+        ]),
+      ),
     );
   }
+}
 
-  Widget _viewerInfo() {
-    return Container(color: Colors.black, padding: EdgeInsets.all(12), child: Center(child: Text('You are watching as Viewer\nTap JOIN LIVE to join\nTap Request Seat to join Stage\nTap Chat to see prayers', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70))));
+// ---------- 1. SIGN UP ----------
+class SignUpScreen extends StatefulWidget { const SignUpScreen({super.key}); @override State<SignUpScreen> createState() => _SignUpScreenState(); }
+class _SignUpScreenState extends State<SignUpScreen> {
+  final nameCtrl = TextEditingController();
+  final locCtrl = TextEditingController();
+  String role = "User";
+  @override Widget build(BuildContext context) {
+    return Scaffold(
+      body: SingleChildScrollView(padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SizedBox(height: 50),
+          Row(children: [
+            Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [churchRed, churchOrange]), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.add, color: Colors.white, size: 32)),
+            const SizedBox(width: 12),
+            const Text("Church+", style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+          ]),
+          const SizedBox(height: 8),
+          const Text("Live sermons, prayer, and worship from churches around the world", style: TextStyle(color: Colors.grey)),
+          const SizedBox(height: 30),
+          Center(child: Stack(children: [
+            const CircleAvatar(radius: 55, backgroundColor: churchRed, child: Icon(Icons.person, size: 60, color: Colors.white)),
+            Positioned(bottom: 0, right: 0, child: CircleAvatar(backgroundColor: Colors.white, child: IconButton(icon: const Icon(Icons.camera_alt, size: 20, color: churchRed), onPressed: () {}))),
+          ])),
+          const SizedBox(height: 10), const Center(child: Text("Tap to add Photo", style: TextStyle(color: Colors.grey))),
+          const SizedBox(height: 20),
+          TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: "Full Name / Church Name", border: OutlineInputBorder(), prefixIcon: Icon(Icons.person))),
+          const SizedBox(height: 15),
+          TextField(controller: locCtrl, decoration: const InputDecoration(labelText: "Location (e.g. Kawanda, Wakiso)", border: OutlineInputBorder(), prefixIcon: Icon(Icons.location_on))),
+          const SizedBox(height: 20),
+          const Text("I am signing up as:", style: TextStyle(fontWeight: FontWeight.bold)),
+          Row(children: [
+            Expanded(child: RadioListTile(value: "User", groupValue: role, activeColor: churchRed, title: const Text("User"), onChanged: (v) => setState(() => role = v!))),
+            Expanded(child: RadioListTile(value: "Church", groupValue: role, activeColor: churchRed, title: const Text("Church"), onChanged: (v) => setState(() => role = v!))),
+          ]),
+          const SizedBox(height: 20),
+          SizedBox(width: double.infinity, height: 55, child: ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: churchRed, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+            onPressed: () {
+              if (role == "Church") {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const PricePlansScreen()));
+              } else {
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainNav()));
+              }
+            },
+            child: const Text("Continue", style: TextStyle(fontSize: 18, color: Colors.white)),
+          )),
+          const SizedBox(height: 15),
+          Center(child: TextButton(onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainNav())), child: const Text("Skip for now - Explore as Guest"))),
+        ])),
+    );
   }
+}
 
-  Widget _chatView() {
-    return Container(color: Colors.black, padding: EdgeInsets.all(10), child: Column(children: [
-      Container(padding: EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.deepPurple, borderRadius: BorderRadius.circular(12)), child: Text('📌 Pinned Prayer: Please pray for healing for my sister undergoing surgery today. We trust in God\'s strength 🙏', style: TextStyle(color: Colors.white, fontSize: 12))),
-      SizedBox(height: 8),
-      Expanded(child: ListView(children: chat.map((c) => Card(color: Color(0xFF2A2A2A), child: ListTile(title: Text(c, style: TextStyle(color: Colors.white, fontSize: 13))))).toList())),
-      Row(children: [Expanded(child: TextField(controller: chatCtrl, style: TextStyle(color: Colors.white), decoration: InputDecoration(hintText: 'Type a prayer...', hintStyle: TextStyle(color: Colors.grey), filled: true, fillColor: Color(0xFF2A2A2A), border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none)))), IconButton(icon: Icon(Icons.favorite, color: Colors.red), onPressed: () {}), IconButton(icon: Icon(Icons.card_giftcard, color: Colors.amber), onPressed: () {}), IconButton(icon: Icon(Icons.send, color: Colors.deepPurple), onPressed: () { if (chatCtrl.text.isNotEmpty) { setState(() { chat.add('You: ${chatCtrl.text}'); chatCtrl.clear(); }); } })]),
-    ]));
-  }
-
-  Widget _pastorPanel() {
-    return Container(color: Color(0xFFF6F1FB), padding: EdgeInsets.all(10), child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Text('On Stage: $stageCount/150', style: TextStyle(fontWeight: FontWeight.bold)), Spacer(), Text('Viewers: ${remoteParticipants.length}', style: TextStyle(fontWeight: FontWeight.bold))]),
-      SizedBox(height: 8),
-      Wrap(spacing: 8, children: [ElevatedButton(onPressed: () {}, child: Text('Spotlight')), ElevatedButton(onPressed: () {}, child: Text('End Turn')), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () { setState(() { isMutedAll = !isMutedAll; }); }, child: Text(isMutedAll ? 'Unmute All' : 'Mute All Stage')), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () {}, child: Text('Remove from Stage'))]),
-      SizedBox(height: 10),
-      Text('Queue — ${queue.length} waiting', style: TextStyle(fontWeight: FontWeight.bold)),
-      ...queue.map((q) => Card(child: ListTile(title: Text(q['name']!), subtitle: Text(q['topic']!), trailing: Row(mainAxisSize: MainAxisSize.min, children: [TextButton(onPressed: () { setState(() { queue.remove(q); stageCount++; status = 'Accepted ${q['name']} to Stage'; }); }, child: Text('Accept', style: TextStyle(color: Colors.green))), TextButton(onPressed: () { setState(() { queue.remove(q); }); }, child: Text('Reject', style: TextStyle(color: Colors.red)))])))).toList(),
-      SizedBox(height: 8),
-      Row(children: [Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple), onPressed: () {}, child: Text('Mute All Stage'))), SizedBox(width: 8), Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black), onPressed: () {}, child: Text('Next Speaker')))]),
-      Text('Open Full Queue (${queue.length})', textAlign: TextAlign.center, style: TextStyle(color: Colors.deepPurple)),
+// ---------- 2. PRICE PLANS ----------
+class PricePlansScreen extends StatelessWidget {
+  const PricePlansScreen({super.key});
+  Widget plan(BuildContext context, String title, String price, String features, bool isPopular) {
+    return Card(color: isPopular ? churchRed : Colors.white, elevation: 4, child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Text(title, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isPopular ? Colors.white : Colors.black)), if (isPopular) Container(margin: const EdgeInsets.only(left: 8), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(10)), child: const Text("POPULAR", style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)))]),
+      const SizedBox(height: 8), Text(price, style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: isPopular ? Colors.white : churchRed)),
+      const SizedBox(height: 8), Text(features, style: TextStyle(color: isPopular ? Colors.white70 : Colors.grey, height: 1.5)),
+      const SizedBox(height: 15),
+      SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: isPopular ? Colors.white : churchRed), onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const CreateChurchScreen())), child: Text("Choose $title", style: TextStyle(color: isPopular ? churchRed : Colors.white)))),
     ])));
   }
+  @override Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: const Text("Choose Your Plan"), backgroundColor: churchRed, foregroundColor: Colors.white), body: ListView(padding: const EdgeInsets.all(16), children: [
+      const Text("Start streaming to 1,000+ users", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 12),
+      plan(context, "Free", "\$0 / month", "• 1 Live / week\n• 100 viewers\n• Basic Chat", false),
+      plan(context, "Pro", "\$19 / month", "• Unlimited Lives\n• 1,000 viewers\n• Recording + Events", true),
+      plan(context, "Premium", "\$49 / month", "• Unlimited Lives\n• 10,000 viewers\n• Conferences + Events + Priority Support", false),
+    ]));
+  }
+}
+
+// ---------- 2b. CREATE CHURCH ----------
+class CreateChurchScreen extends StatelessWidget {
+  const CreateChurchScreen({super.key});
+  @override Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: const Text("Create Your Church"), backgroundColor: churchRed, foregroundColor: Colors.white), body: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
+      const CircleAvatar(radius: 50, backgroundColor: churchRed, child: Icon(Icons.church, size: 50, color: Colors.white)),
+      const SizedBox(height: 20),
+      const TextField(decoration: InputDecoration(labelText: "Church Name", border: OutlineInputBorder())),
+      const SizedBox(height: 15),
+      const TextField(decoration: InputDecoration(labelText: "Pastor Name", border: OutlineInputBorder())),
+      const SizedBox(height: 15),
+      const TextField(decoration: InputDecoration(labelText: "Denomination", border: OutlineInputBorder())),
+      const SizedBox(height: 25),
+      SizedBox(width: double.infinity, height: 55, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchRed), onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainNav(isChurch: true))), child: const Text("Create Church & Go Live", style: TextStyle(color: Colors.white, fontSize: 16)))),
+    ])));
+  }
+}
+
+// ---------- 3. MAIN NAV ----------
+class MainNav extends StatefulWidget { final bool isChurch; const MainNav({super.key, this.isChurch = false}); @override State<MainNav> createState() => _MainNavState(); }
+class _MainNavState extends State<MainNav> {
+  int idx = 0;
+  @override Widget build(BuildContext context) {
+    final pages = [const HomeFeedScreen(), const ExploreScreen(), const LiveScreen(), const FavoritesScreen(), const ProfileScreen()];
+    return Scaffold(body: pages[idx], bottomNavigationBar: BottomNavigationBar(currentIndex: idx, type: BottomNavigationBarType.fixed, selectedItemColor: churchRed, onTap: (i) => setState(() => idx = i), items: const [
+      BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+      BottomNavigationBarItem(icon: Icon(Icons.explore), label: "Explore"),
+      BottomNavigationBarItem(icon: Icon(Icons.live_tv), label: "Live"),
+      BottomNavigationBarItem(icon: Icon(Icons.favorite), label: "Favorites"),
+      BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
+    ]));
+  }
+}
+
+// ---------- HOME FEED ----------
+class HomeFeedScreen extends StatefulWidget { const HomeFeedScreen({super.key}); @override State<HomeFeedScreen> createState() => _HomeFeedScreenState(); }
+class _HomeFeedScreenState extends State<HomeFeedScreen> {
+  String filter = "All";
+  @override Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Churches Live", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black)), Text("Live sermons, prayer, and worship from churches around the world", style: TextStyle(fontSize: 11, color: Colors.grey))]), backgroundColor: Colors.white, elevation: 0, actions: const [Icon(Icons.notifications, color: Colors.black), SizedBox(width: 10), CircleAvatar(backgroundColor: churchRed, child: Icon(Icons.person, color: Colors.white)), SizedBox(width: 10)]),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        TextField(decoration: InputDecoration(hintText: "Search churches, pastors, sermons...", prefixIcon: const Icon(Icons.search), filled: true, fillColor: Colors.grey[100], border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none))),
+        const SizedBox(height: 15),
+        SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: ["All", "Live Now", "Prayer", "Worship", "Bible Study"].map((f) => Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(f), selected: filter == f, selectedColor: churchRed, labelStyle: TextStyle(color: filter == f ? Colors.white : Colors.black), onSelected: (_) => setState(() => filter = f)))).toList())),
+        const SizedBox(height: 15),
+        const Text("Live Now • 1,000+ Churches Streaming", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const SizedBox(height: 10),
+        ...churches.map((ch) => Card(margin: const EdgeInsets.only(bottom: 12), child: ListTile(
+          leading: CircleAvatar(backgroundColor: ch.color, child: Text(ch.initial, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+          title: Row(children: [Expanded(child: Text(ch.name, style: const TextStyle(fontWeight: FontWeight.bold))), Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(8)), child: const Text("LIVE", style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)))]),
+          subtitle: Text("${ch.pastor}\n${ch.service}", style: const TextStyle(fontSize: 12)),
+          trailing: IconButton(icon: Icon(ch.isFollowing ? Icons.favorite : Icons.favorite_border, color: Colors.red), onPressed: () => setState(() => ch.isFollowing = !ch.isFollowing)),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChurchLiveScreen(church: ch))),
+        ))),
+        const SizedBox(height: 10),
+        const Text("Featured Live Streams", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const SizedBox(height: 10),
+        ...churches.take(2).map((ch) => Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Colors.black87, Colors.black]), borderRadius: BorderRadius.circular(15)), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(ch.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)), Text("${ch.service.split('•')[0]} • ${ch.location}", style: const TextStyle(color: Colors.grey))])), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchRed), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChurchLiveScreen(church: ch))), child: const Text("Join Live", style: TextStyle(color: Colors.white)))]))),
+        const SizedBox(height: 10),
+        const Text("Conferences & Events", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const SizedBox(height: 8),
+        ...eventsList.map((e) => Card(child: ListTile(leading: const Icon(Icons.event, color: churchRed), title: Text(e["title"]!), subtitle: Text(e["church"]!), trailing: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchRed), onPressed: () { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("RSVP'd to ${e["title"]} - You will get a notification!"))); }, child: const Text("RSVP", style: TextStyle(color: Colors.white)))))),
+      ]));
+  }
+}
+
+// ---------- LIVE SCREEN PER CHURCH ----------
+class ChurchLiveScreen extends StatefulWidget {
+  final Church church; const ChurchLiveScreen({super.key, required this.church});
+  @override State<ChurchLiveScreen> createState() => _ChurchLiveScreenState();
+}
+class _ChurchLiveScreenState extends State<ChurchLiveScreen> {
+  final chatCtrl = TextEditingController();
+  List<String> chats = ["Welcome to the Live! 🙏", "Amen! Powerful sermon", "God bless you Pastor"];
+  @override Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.church.name), backgroundColor: Colors.black, foregroundColor: Colors.white),
+      body: Column(children: [
+        Container(height: 260, width: double.infinity, color: Colors.black, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.live_tv, color: Colors.red, size: 50), const SizedBox(height: 8), Text(widget.church.service, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)), Text("${widget.church.viewers} watching • ${widget.church.location}", style: const TextStyle(color: Colors.grey))])),
+        Padding(padding: const EdgeInsets.all(12), child: Row(children: [
+          Expanded(child: ElevatedButton.icon(icon: const Icon(Icons.favorite), label: Text(widget.church.isFollowing ? "Following" : "Follow"), onPressed: () => setState(() => widget.church.isFollowing = !widget.church.isFollowing), style: ElevatedButton.styleFrom(backgroundColor: churchRed, foregroundColor: Colors.white))),
+          const SizedBox(width: 10),
+          Expanded(child: ElevatedButton.icon(icon: const Icon(Icons.notifications), label: const Text("Notify Me"), onPressed: () { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Notifications ON - You will be notified when this church goes LIVE"))); }, style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white))),
+        ])),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Row(children: [Expanded(child: ElevatedButton(onPressed: () {}, style: ElevatedButton.styleFrom(backgroundColor: churchRed, foregroundColor: Colors.white), child: const Text("Tithe"))), const SizedBox(width: 8), Expanded(child: ElevatedButton(onPressed: () {}, style: ElevatedButton.styleFrom(backgroundColor: churchOrange, foregroundColor: Colors.white), child: const Text("Offering"))), const SizedBox(width: 8), Expanded(child: ElevatedButton(onPressed: () {}, style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white), child: const Text("Seed")))])),
+        Expanded(child: ListView(children: chats.map((c) => ListTile(leading: const CircleAvatar(backgroundColor: churchRed, child: Icon(Icons.person, color: Colors.white, size: 18)), title: Text(c))).toList())),
+        Padding(padding: const EdgeInsets.all(8), child: Row(children: [Expanded(child: TextField(controller: chatCtrl, decoration: InputDecoration(hintText: "Say Amen...", border: OutlineInputBorder(borderRadius: BorderRadius.circular(25))))), IconButton(icon: const Icon(Icons.send, color: churchRed), onPressed: () { if (chatCtrl.text.isNotEmpty) { setState(() { chats.add(chatCtrl.text); chatCtrl.clear(); }); } })])),
+      ]),
+    );
+  }
+}
+
+class ExploreScreen extends StatelessWidget {
+  const ExploreScreen({super.key});
+  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text("Explore Churches")), body: ListView(children: churches.map((c) => ListTile(leading: CircleAvatar(backgroundColor: c.color, child: Text(c.initial, style: const TextStyle(color: Colors.white))), title: Text(c.name), subtitle: Text("${c.location} • ${c.viewers} watching"), trailing: const Icon(Icons.arrow_forward_ios, size: 16), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChurchLiveScreen(church: c))))).toList()));
+}
+class LiveScreen extends StatelessWidget {
+  const LiveScreen({super.key});
+  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text("All Live")), body: ListView(children: churches.map((c) => Card(margin: const EdgeInsets.all(10), child: ListTile(title: Text(c.name), subtitle: Text(c.service), trailing: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchRed), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChurchLiveScreen(church: c))), child: const Text("Join", style: TextStyle(color: Colors.white)))))).toList()));
+}
+class FavoritesScreen extends StatelessWidget {
+  const FavoritesScreen({super.key});
+  @override Widget build(BuildContext context) {
+    final favs = churches.where((c) => c.isFollowing).toList();
+    return Scaffold(appBar: AppBar(title: const Text("My Favorites")), body: favs.isEmpty ? const Center(child: Text("No favorites yet.\nTap heart ❤️ to follow a church.", textAlign: TextAlign.center)) : ListView(children: favs.map((c) => ListTile(leading: CircleAvatar(backgroundColor: c.color, child: Text(c.initial, style: const TextStyle(color: Colors.white))), title: Text(c.name), subtitle: Text(c.location))).toList()));
+  }
+}
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text("Profile")), body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const CircleAvatar(radius: 50, backgroundColor: churchRed, child: Icon(Icons.person, size: 50, color: Colors.white)), const SizedBox(height: 10), const Text("My Profile", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), const Text("Following: Churches you follow get notifications"), const SizedBox(height: 20), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchRed), onPressed: () {}, child: const Text("Edit Profile", style: TextStyle(color: Colors.white)))])));
 }
