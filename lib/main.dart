@@ -24,7 +24,14 @@ class ChurchPlusApp extends StatelessWidget {
 // ---------- COLORS - BLUE DOVE ----------
 const churchBlue = Color(0xFF2196F3);
 const churchCyan = Color(0xFF00BCD4);
-const dove = "🕊️";
+
+// Helper widget for your uploaded dove photo
+Widget doveImage({double size = 50, double radius = 12}) {
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(radius),
+    child: Image.asset('assets/logo.jpg', width: size, height: size, fit: BoxFit.cover),
+  );
+}
 
 // ---------- MODELS ----------
 class Church {
@@ -48,7 +55,7 @@ List<Map<String, String>> eventsList = [
   {"title": "Youth Crusade - Kampala", "church": "Riverside Fellowship • Sun 4PM • Kampala"},
 ];
 
-// ---------- SPLASH - BLUE DOVE + INSTAGRAM DOTS ----------
+// ---------- SPLASH - BLUE DOVE PHOTO + INSTAGRAM DOTS ----------
 class SplashScreen extends StatefulWidget { const SplashScreen({super.key}); @override State<SplashScreen> createState() => _SplashScreenState(); }
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late AnimationController _c;
@@ -68,7 +75,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override Widget build(BuildContext context) {
     return Scaffold(body: Container(width: double.infinity, decoration: const BoxDecoration(gradient: LinearGradient(colors: [churchBlue, churchCyan], begin: Alignment.topLeft, end: Alignment.bottomRight)),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Container(width: 120, height: 120, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 10))]), child: const Center(child: Text(dove, style: TextStyle(fontSize: 75)))),
+        Container(width: 120, height: 120, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 10))]), child: Center(child: doveImage(size: 120, radius: 30))),
         const SizedBox(height: 18),
         const Text("Church+", style: TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.bold)),
         const Text("1,000+ Churches Live", style: TextStyle(color: Colors.white70, fontSize: 14)),
@@ -103,7 +110,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override Widget build(BuildContext context) {
     return Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 50),
-      Row(children: [Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [churchBlue, churchCyan]), borderRadius: BorderRadius.circular(14)), child: const Center(child: Text(dove, style: TextStyle(fontSize: 28)))), const SizedBox(width: 12), const Text("Church+", style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold))]),
+      Row(children: [Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [churchBlue, churchCyan]), borderRadius: BorderRadius.circular(14)), child: Center(child: doveImage(size: 50, radius: 14))), const SizedBox(width: 12), const Text("Church+", style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold))]),
       const SizedBox(height: 8), const Text("Live sermons, prayer, and worship from churches around the world", style: TextStyle(color: Colors.grey)),
       const SizedBox(height: 30),
       Center(child: Stack(children: [
@@ -145,7 +152,7 @@ class _CreateChurchScreenState extends State<CreateChurchScreen> {
   File? _churchImage;
   Future<void> _pickChurchImage() async { final p = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80); if (p != null) setState(() => _churchImage = File(p.path)); }
   @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text("Create Your Church"), backgroundColor: churchBlue, foregroundColor: Colors.white), body: SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(children: [
-    Stack(children: [CircleAvatar(radius: 50, backgroundColor: churchBlue, backgroundImage: _churchImage != null ? FileImage(_churchImage!) : null, child: _churchImage == null ? const Text(dove, style: TextStyle(fontSize: 45)) : null), Positioned(bottom: 0, right: 0, child: CircleAvatar(backgroundColor: Colors.white, child: IconButton(icon: const Icon(Icons.camera_alt, size: 18, color: churchBlue), onPressed: _pickChurchImage)))]),
+    Stack(children: [CircleAvatar(radius: 50, backgroundColor: churchBlue, backgroundImage: _churchImage != null ? FileImage(_churchImage!) : null, child: _churchImage == null ? doveImage(size: 100, radius: 50) : null), Positioned(bottom: 0, right: 0, child: CircleAvatar(backgroundColor: Colors.white, child: IconButton(icon: const Icon(Icons.camera_alt, size: 18, color: churchBlue), onPressed: _pickChurchImage)))]),
     const SizedBox(height: 10), const Text("Tap camera to add Church Logo / Photo", style: TextStyle(color: Colors.grey)),
     const SizedBox(height: 20), const TextField(decoration: InputDecoration(labelText: "Church Name", border: OutlineInputBorder())), const SizedBox(height: 15), const TextField(decoration: InputDecoration(labelText: "Pastor Name", border: OutlineInputBorder())), const SizedBox(height: 15), const TextField(decoration: InputDecoration(labelText: "Denomination", border: OutlineInputBorder())), const SizedBox(height: 25),
     SizedBox(width: double.infinity, height: 55, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchBlue), onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainNav(isChurch: true))), child: const Text("Create Church & Go Live", style: TextStyle(color: Colors.white, fontSize: 16)))),
@@ -176,7 +183,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
-          Container(width: 38, height: 38, decoration: BoxDecoration(gradient: const LinearGradient(colors: [churchBlue, churchCyan]), borderRadius: BorderRadius.circular(10)), child: const Center(child: Text(dove, style: TextStyle(fontSize: 22)))),
+          Container(width: 38, height: 38, decoration: BoxDecoration(gradient: const LinearGradient(colors: [churchBlue, churchCyan]), borderRadius: BorderRadius.circular(10)), child: Center(child: doveImage(size: 38, radius: 10))),
           const SizedBox(width: 10),
           const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text("Churches Live", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black)), Text("1,000+ Churches Streaming", style: TextStyle(fontSize: 11, color: Colors.grey))]),
         ]),
@@ -210,7 +217,7 @@ class _ChurchLiveScreenState extends State<ChurchLiveScreen> {
   List<String> chats = ["Welcome to the Live! 🙏", "Amen! Powerful sermon", "God bless you Pastor"];
   @override Widget build(BuildContext context) {
     return Scaffold(appBar: AppBar(title: Text(widget.church.name), backgroundColor: Colors.black, foregroundColor: Colors.white), body: Column(children: [
-      Container(height: 260, width: double.infinity, color: Colors.black, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Text(dove, style: TextStyle(fontSize: 50)), const SizedBox(height: 8), Text(widget.church.service, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)), Text("${widget.church.viewers} watching • ${widget.church.location}", style: const TextStyle(color: Colors.grey))])),
+      Container(height: 260, width: double.infinity, color: Colors.black, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [doveImage(size: 90, radius: 15), const SizedBox(height: 8), Text(widget.church.service, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)), Text("${widget.church.viewers} watching • ${widget.church.location}", style: const TextStyle(color: Colors.grey))])),
       Padding(padding: const EdgeInsets.all(12), child: Row(children: [Expanded(child: ElevatedButton.icon(icon: const Icon(Icons.favorite), label: Text(widget.church.isFollowing ? "Following" : "Follow"), onPressed: () => setState(() => widget.church.isFollowing = !widget.church.isFollowing), style: ElevatedButton.styleFrom(backgroundColor: churchBlue, foregroundColor: Colors.white))), const SizedBox(width: 10), Expanded(child: ElevatedButton.icon(icon: const Icon(Icons.notifications), label: const Text("Notify Me"), onPressed: () { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Notifications ON"))); }, style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white)))])),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Row(children: [Expanded(child: ElevatedButton(onPressed: () {}, style: ElevatedButton.styleFrom(backgroundColor: churchBlue, foregroundColor: Colors.white), child: const Text("Tithe"))), const SizedBox(width: 8), Expanded(child: ElevatedButton(onPressed: () {}, style: ElevatedButton.styleFrom(backgroundColor: churchCyan, foregroundColor: Colors.white), child: const Text("Offering"))), const SizedBox(width: 8), Expanded(child: ElevatedButton(onPressed: () {}, style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white), child: const Text("Seed")))])),
       Expanded(child: ListView(children: chats.map((c) => ListTile(leading: const CircleAvatar(backgroundColor: churchBlue, child: Icon(Icons.person, color: Colors.white, size: 18)), title: Text(c))).toList())),
@@ -222,4 +229,4 @@ class _ChurchLiveScreenState extends State<ChurchLiveScreen> {
 class ExploreScreen extends StatelessWidget { const ExploreScreen({super.key}); @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text("Explore Churches")), body: ListView(children: churches.map((c) => ListTile(leading: CircleAvatar(backgroundColor: c.color, child: Text(c.initial, style: const TextStyle(color: Colors.white))), title: Text(c.name), subtitle: Text("${c.location} • ${c.viewers} watching"), trailing: const Icon(Icons.arrow_forward_ios, size: 16), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChurchLiveScreen(church: c))))).toList())); }
 class LiveScreen extends StatelessWidget { const LiveScreen({super.key}); @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text("All Live")), body: ListView(children: churches.map((c) => Card(margin: const EdgeInsets.all(10), child: ListTile(title: Text(c.name), subtitle: Text(c.service), trailing: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchBlue), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChurchLiveScreen(church: c))), child: const Text("Join", style: TextStyle(color: Colors.white)))))).toList())); }
 class FavoritesScreen extends StatelessWidget { const FavoritesScreen({super.key}); @override Widget build(BuildContext context) { final favs = churches.where((c) => c.isFollowing).toList(); return Scaffold(appBar: AppBar(title: const Text("My Favorites")), body: favs.isEmpty ? const Center(child: Text("No favorites yet.\nTap heart ❤️ to follow a church.", textAlign: TextAlign.center)) : ListView(children: favs.map((c) => ListTile(leading: CircleAvatar(backgroundColor: c.color, child: Text(c.initial, style: const TextStyle(color: Colors.white))), title: Text(c.name), subtitle: Text(c.location))).toList())); } }
-class ProfileScreen extends StatelessWidget { const ProfileScreen({super.key}); @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text("Profile")), body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Text(dove, style: TextStyle(fontSize: 60)), const SizedBox(height: 10), const CircleAvatar(radius: 50, backgroundColor: churchBlue, child: Icon(Icons.person, size: 50, color: Colors.white)), const SizedBox(height: 10), const Text("My Profile", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), const Text("Following: Churches you follow get notifications"), const SizedBox(height: 20), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchBlue), onPressed: () {}, child: const Text("Edit Profile", style: TextStyle(color: Colors.white)))]))); }
+class ProfileScreen extends StatelessWidget { const ProfileScreen({super.key}); @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text("Profile")), body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [doveImage(size: 90, radius: 15), const SizedBox(height: 10), const CircleAvatar(radius: 50, backgroundColor: churchBlue, child: Icon(Icons.person, size: 50, color: Colors.white)), const SizedBox(height: 10), const Text("My Profile", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), const Text("Following: Churches you follow get notifications"), const SizedBox(height: 20), ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: churchBlue), onPressed: () {}, child: const Text("Edit Profile", style: TextStyle(color: Colors.white)))]))); }
