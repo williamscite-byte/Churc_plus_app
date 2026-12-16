@@ -27,14 +27,22 @@ jobs:
             flutter create --project-name church_plus --org com.churchplus --platforms android .
           fi
 
-      - name: Patch Android SDK 36 + NDK 27
+      - name: Force SDK 36 + NDK 27
         run: |
-          sed -i 's/compileSdk = 35/compileSdk = 36/g' android/app/build.gradle.kts
-          sed -i 's/ndkVersion = ".*"/ndkVersion = "27.0.12077973"/g' android/app/build.gradle.kts
-          grep -n "compileSdk\|ndkVersion" android/app/build.gradle.kts || true
+          python3 -c "
+          import pathlib, re
+          p = pathlib.Path('android/app/build.gradle.kts')
+          t = p.read_text()
+          t = re.sub(r'compileSdk\s*=.*', 'compileSdk = 36', t)
+          t = re.sub(r'ndkVersion\s*=.*', 'ndkVersion = \"27.0.12077973\"', t)
+          # if ndkVersion line missing, add it inside android block
+          if 'ndkVersion' not in t:
+              t = t.replace('compileSdk = 36', 'compileSdk = 36\n        ndkVersion = \"27.0.12077973\"')
+          p.write_text(t)
+          print(p.read_text()[:2000])
+          "
 
       - run: flutter pub get
-
       - run: flutter build apk --release
 
       - uses: actions/upload-artifact@v4
