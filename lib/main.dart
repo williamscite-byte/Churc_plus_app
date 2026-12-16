@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 void main() => runApp(const ChurchPlusApp());
 
@@ -49,9 +51,9 @@ List<Church> churches = [
 ];
 
 List<Map<String, String>> eventsList = [
-  {"title": "Healing & Hope Conference", "church": "Life Restoration Church • Sat 10AM • Kawanda", "icon": "healing"},
-  {"title": "Worship Night 2026", "church": "City Light Church • Fri 6PM • Austin", "icon": "music"},
-  {"title": "Youth Crusade - Kampala", "church": "Riverside Fellowship • Sun 4PM • Kampala", "icon": "youth"},
+  {"title": "Healing & Hope Conference", "church": "Life Restoration Church • Sat 10AM • Kawanda"},
+  {"title": "Worship Night 2026", "church": "City Light Church • Fri 6PM • Austin"},
+  {"title": "Youth Crusade - Kampala", "church": "Riverside Fellowship • Sun 4PM • Kampala"},
 ];
 
 // ---------- SPLASH - LOGO #5 + INSTAGRAM DOTS ----------
@@ -79,10 +81,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         double bounce = t < 0.5 ? t * 2 : 2 - t * 2;
         return Transform.translate(
           offset: Offset(0, -bounce * 10),
-          child: Container(
-            width: 12, height: 12,
-            decoration: BoxDecoration(color: Colors.white.withOpacity(0.4 + bounce * 0.6), shape: BoxShape.circle),
-          ),
+          child: Container(width: 12, height: 12, decoration: BoxDecoration(color: Colors.white.withOpacity(0.4 + bounce * 0.6), shape: BoxShape.circle)),
         );
       },
     );
@@ -92,15 +91,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     return Scaffold(
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(colors: [churchRed, churchOrange], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        ),
+        decoration: const BoxDecoration(gradient: LinearGradient(colors: [churchRed, churchOrange], begin: Alignment.topLeft, end: Alignment.bottomRight)),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(
-            width: 120, height: 120,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 10))]),
-            child: const Icon(Icons.add, size: 85, color: churchRed, weight: 900),
-          ),
+          Container(width: 120, height: 120, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 10))]), child: const Icon(Icons.add, size: 85, color: churchRed, weight: 900)),
           const SizedBox(height: 18),
           const Text("Church+", style: TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.bold)),
           const Text("1,000+ Churches Live", style: TextStyle(color: Colors.white70, fontSize: 14)),
@@ -114,12 +107,45 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 }
 
-// ---------- 1. SIGN UP ----------
+// ---------- 1. SIGN UP - WITH REAL PHOTO UPLOAD ----------
 class SignUpScreen extends StatefulWidget { const SignUpScreen({super.key}); @override State<SignUpScreen> createState() => _SignUpScreenState(); }
 class _SignUpScreenState extends State<SignUpScreen> {
   final nameCtrl = TextEditingController();
   final locCtrl = TextEditingController();
   String role = "User";
+  File? _profileImage;
+
+  Future<void> _pickImage() async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+      if (picked != null) {
+        setState(() => _profileImage = File(picked.path));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Photo uploaded ✅")));
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to pick photo: $e")));
+    }
+  }
+
+  Future<void> _takePhoto() async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(source: ImageSource.camera, imageQuality: 80);
+      if (picked != null) setState(() => _profileImage = File(picked.path));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Camera failed: $e")));
+    }
+  }
+
+  void _showPhotoOptions() {
+    showModalBottomSheet(context: context, builder: (_) => SafeArea(child: Wrap(children: [
+      ListTile(leading: const Icon(Icons.photo_library), title: const Text("Choose from Gallery"), onTap: () { Navigator.pop(context); _pickImage(); }),
+      ListTile(leading: const Icon(Icons.camera_alt), title: const Text("Take Photo"), onTap: () { Navigator.pop(context); _takePhoto(); }),
+      if (_profileImage != null) ListTile(leading: const Icon(Icons.delete, color: Colors.red), title: const Text("Remove Photo"), onTap: () { Navigator.pop(context); setState(() => _profileImage = null); }),
+    ])));
+  }
+
   @override Widget build(BuildContext context) {
     return Scaffold(
       body: SingleChildScrollView(padding: const EdgeInsets.all(20),
@@ -133,11 +159,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
           const SizedBox(height: 8),
           const Text("Live sermons, prayer, and worship from churches around the world", style: TextStyle(color: Colors.grey)),
           const SizedBox(height: 30),
+          // PHOTO - FIXED
           Center(child: Stack(children: [
-            const CircleAvatar(radius: 55, backgroundColor: churchRed, child: Icon(Icons.person, size: 60, color: Colors.white)),
-            Positioned(bottom: 0, right: 0, child: CircleAvatar(backgroundColor: Colors.white, child: IconButton(icon: const Icon(Icons.camera_alt, size: 20, color: churchRed), onPressed: () {}))),
+            CircleAvatar(
+              radius: 55,
+              backgroundColor: churchRed,
+              backgroundImage: _profileImage != null ? FileImage(_profileImage!) : null,
+              child: _profileImage == null ? const Icon(Icons.person, size: 60, color: Colors.white) : null,
+            ),
+            Positioned(bottom: 0, right: 0, child: CircleAvatar(backgroundColor: Colors.white, child: IconButton(icon: const Icon(Icons.camera_alt, size: 20, color: churchRed), onPressed: _showPhotoOptions))),
           ])),
-          const SizedBox(height: 10), const Center(child: Text("Tap to add Photo", style: TextStyle(color: Colors.grey))),
+          const SizedBox(height: 10),
+          Center(child: Text(_profileImage == null ? "Tap camera to add Photo" : "Photo added ✅ Tap camera to change", style: const TextStyle(color: Colors.grey))),
           const SizedBox(height: 20),
           TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: "Full Name / Church Name", border: OutlineInputBorder(), prefixIcon: Icon(Icons.person))),
           const SizedBox(height: 15),
@@ -152,6 +185,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
           SizedBox(width: double.infinity, height: 55, child: ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: churchRed, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             onPressed: () {
+              if (nameCtrl.text.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Please enter your name")));
+                return;
+              }
               if (role == "Church") {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const PricePlansScreen()));
               } else {
@@ -191,11 +228,21 @@ class PricePlansScreen extends StatelessWidget {
 }
 
 // ---------- 2b. CREATE CHURCH ----------
-class CreateChurchScreen extends StatelessWidget {
-  const CreateChurchScreen({super.key});
+class CreateChurchScreen extends StatefulWidget { const CreateChurchScreen({super.key}); @override State<CreateChurchScreen> createState() => _CreateChurchScreenState(); }
+class _CreateChurchScreenState extends State<CreateChurchScreen> {
+  File? _churchImage;
+  Future<void> _pickChurchImage() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    if (picked != null) setState(() => _churchImage = File(picked.path));
+  }
   @override Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text("Create Your Church"), backgroundColor: churchRed, foregroundColor: Colors.white), body: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
-      const CircleAvatar(radius: 50, backgroundColor: churchRed, child: Icon(Icons.church, size: 50, color: Colors.white)),
+    return Scaffold(appBar: AppBar(title: const Text("Create Your Church"), backgroundColor: churchRed, foregroundColor: Colors.white), body: SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(children: [
+      Stack(children: [
+        CircleAvatar(radius: 50, backgroundColor: churchRed, backgroundImage: _churchImage != null ? FileImage(_churchImage!) : null, child: _churchImage == null ? const Icon(Icons.church, size: 50, color: Colors.white) : null),
+        Positioned(bottom: 0, right: 0, child: CircleAvatar(backgroundColor: Colors.white, child: IconButton(icon: const Icon(Icons.camera_alt, size: 18, color: churchRed), onPressed: _pickChurchImage))),
+      ]),
+      const SizedBox(height: 10), const Text("Tap camera to add Church Logo / Photo", style: TextStyle(color: Colors.grey)),
       const SizedBox(height: 20),
       const TextField(decoration: InputDecoration(labelText: "Church Name", border: OutlineInputBorder())),
       const SizedBox(height: 15),
