@@ -27,6 +27,12 @@ jobs:
             flutter create --project-name church_plus --org com.churchplus --platforms android .
           fi
 
+      - name: Patch Android SDK 36 + NDK 27
+        run: |
+          sed -i 's/compileSdk = 35/compileSdk = 36/g' android/app/build.gradle.kts
+          sed -i 's/ndkVersion = ".*"/ndkVersion = "27.0.12077973"/g' android/app/build.gradle.kts
+          grep -n "compileSdk\|ndkVersion" android/app/build.gradle.kts || true
+
       - run: flutter pub get
 
       - run: flutter build apk --release
