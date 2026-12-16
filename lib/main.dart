@@ -252,7 +252,7 @@ class _LiveScreenState extends State<LiveScreen> {
           Text('Choose Payment Method:', style: TextStyle(fontWeight: FontWeight.bold)),
           ...['MTN MoMo', 'Airtel Money', 'PayPal', 'Stripe / Card', 'WorldRemit', 'Bank Transfer'].map((m) => ListTile(title: Text(m), trailing: temp == m ? Icon(Icons.check_circle, color: Colors.green) : null, onTap: () { setD(() { temp = m; }); })).toList(),
           SizedBox(height: 10),
-          Wrap(spacing: 8, children: [5000, 10000, 20000, 50000, 100000].map((amt) => ElevatedButton(onPressed: () { selectedMethod = temp; Navigator.pop(context); setState(() { totalOffering += amt; status = 'God bless you! Gave UGX $amt via $selectedMethod'; }); }, child: Text('${amt ~/ 1000}k'))).toList(),
+          Wrap(spacing: 8, children: [5000, 10000, 20000, 50000, 100000].map((amt) => ElevatedButton(onPressed: () { selectedMethod = temp; Navigator.pop(context); setState(() { totalOffering += amt; status = 'God bless you! Gave UGX $amt via $selectedMethod'; }); }, child: Text('${amt ~/ 1000}k'))).toList()),
         ])), actions: [TextButton(onPressed: () { Navigator.pop(ctx); }, child: Text('Cancel'))]);
       });
     });
