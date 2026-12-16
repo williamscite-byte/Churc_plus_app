@@ -1,24 +1,31 @@
 name: church_plus
-description: Church+ - Live Church App
+description: "Church+ - 1,000+ Churches Live. Live sermons, prayer, worship, conferences and events."
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.6.0 <4.0.0'
+  sdk: '>=3.2.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  livekit_client: ^2.4.1
-  flutter_webrtc: ^1.2.1
-  permission_handler: ^11.3.0
   cupertino_icons: ^1.0.8
   image_picker: ^1.1.2
+  flutter_launcher_icons: ^0.14.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  flutter_lints: ^3.0.0
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/icon.png
+    - assets/logo.png
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon.png"
+  min_sdk_android: 21
